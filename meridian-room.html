@@ -36,9 +36,11 @@ body {
 }
 
 #stage {
-  max-width: 1180px;
+  /* Fit one screen: the room is 1120x640, so cap the width by viewport
+     height as well as by the design width. */
+  max-width: min(1180px, calc((100vh - 208px) * 1.75 + 36px));
   margin: 0 auto;
-  padding: 14px 18px 18px;
+  padding: 12px 18px 14px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -473,7 +475,7 @@ kbd {
 <main id="stage">
   <header id="topbar">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">☾</span>
+      <span class="brand-mark" aria-hidden="true">🌙</span>
       <div>
         <h1>The Meridian Study</h1>
         <p>One locked room. Three locks. The cartographer left at 8:35.</p>
@@ -645,7 +647,7 @@ const ITEMS = {
 const ITEM_ORDER = ['brassKey', 'screwdriver', 'note', 'crank', 'fuse', 'ironKey'];
 
 const SYMBOLS = [
-  { glyph: '☾', name: 'Moon' },
+  { glyph: '🌙', name: 'Moon' },
   { glyph: '★', name: 'Star' },
   { glyph: '☀', name: 'Sun' },
   { glyph: '☄', name: 'Comet' },
@@ -911,7 +913,7 @@ function renderRoom(state) {
     <circle cx="808" cy="386" r="17" fill="#33565a" stroke="#c9a45c" stroke-width="3"/>
     <path d="M800 378 q10 -6 16 2 q-6 8 -16 4z" fill="#7fae8e"/>
     ${f.sphereTurned
-      ? `<text x="752" y="330" font-size="30" fill="#e9eef7">☾</text>
+      ? `<text x="746" y="332" font-size="27" fill="#e9eef7">🌙</text>
          <text x="796" y="318" font-size="28" fill="#f4d98c">★</text>
          <text x="842" y="332" font-size="30" fill="#e8a94e">☀</text>
          <rect x="786" y="436" width="44" height="20" rx="4" fill="#12161f" stroke="#c9a45c" stroke-width="2"/>
@@ -956,7 +958,7 @@ function renderRoom(state) {
     </g>
     <g font-family="Georgia,serif">
       <rect x="1002" y="150" width="72" height="34" rx="8" fill="#171d29" stroke="${f.dialsUnlocked ? '#8fd0a0' : '#6b532f'}" stroke-width="2"/>
-      <text x="1038" y="174" text-anchor="middle" font-size="19" fill="${f.dialsUnlocked ? '#8fd0a0' : '#e8c87e'}">${state.dials.map((d) => ['☾', '★', '☀', '☄'][d]).join(' ')}</text>
+      <text x="1038" y="174" text-anchor="middle" font-size="19" fill="${f.dialsUnlocked ? '#8fd0a0' : '#e8c87e'}">${state.dials.map((d) => ['🌙', '★', '☀', '☄'][d]).join(' ')}</text>
       <text x="1038" y="144" text-anchor="middle" font-size="12" fill="#a79f8a">Ⅰ dials</text>
       <rect x="1014" y="216" width="48" height="40" rx="8" fill="#171d29" stroke="${f.ironUnlocked ? '#8fd0a0' : '#6b532f'}" stroke-width="2"/>
       <circle cx="1038" cy="232" r="7" fill="${f.ironUnlocked ? '#8fd0a0' : '#c9a45c'}"/>
@@ -1018,7 +1020,7 @@ overlay.addEventListener('click', (event) => {
 function showStart(onBegin) {
   onClose = null;
   open('The Meridian Study', `
-    <div class="big-glyph">☾ ★ ☀</div>
+    <div class="big-glyph">🌙 ★ ☀</div>
     <p>The cartographer locked her study with <strong>three locks</strong> and
     left at <strong>8:35</strong>. You are inside. The moon is up, the lamp is
     lit, and everything you need is in this one room.</p>
@@ -1149,7 +1151,7 @@ function showWin(state, onAgain) {
   const secs = String(state.seconds % 60).padStart(2, '0');
   onClose = null;
   open('Out into the night', `
-    <div class="big-glyph">☾</div>
+    <div class="big-glyph">🌙</div>
     <p>The third lock sighs open. Cool air, wet grass, and the whole
     meridian of stars overhead — moon, star and sun in their places,
     exactly as she left them for you.</p>
@@ -1205,6 +1207,9 @@ function collect(item, message) {
 }
 
 function render() {
+  const mins = String(Math.floor(state.seconds / 60)).padStart(2, '0');
+  const secs = String(state.seconds % 60).padStart(2, '0');
+  timerEl.textContent = `${mins}:${secs}`;
   roomEl.innerHTML = renderRoom(state);
   roomEl.querySelectorAll('.hotspot').forEach((el) => {
     el.addEventListener('click', () => act(el.dataset.action));
@@ -1334,7 +1339,7 @@ const actions = {
       f.sphereTurned = true;
       sfx.creak();
       setTimeout(() => sfx.power(), 350);
-      say('The crank seats with a click. Rings unfold, a hidden drawer sighs open — a glass fuse inside — and three symbols light in order: ☾ moon, ★ star, ☀ sun.');
+      say('The crank seats with a click. Rings unfold, a hidden drawer sighs open — a glass fuse inside — and three symbols light in order: 🌙 moon, ★ star, ☀ sun.');
     } else {
       sfx.tap();
       say('An armillary sphere, rings within rings, all still. An empty socket waits at its base, crank-shaped.');
@@ -1437,7 +1442,7 @@ function openDials() {
     if (correct && !state.flags.dialsUnlocked) {
       state.flags.dialsUnlocked = true;
       sfx.unlock();
-      setDialStatus('☾ ★ ☀ — the dials settle, and lock Ⅰ springs open.', true);
+      setDialStatus('🌙 ★ ☀ — the dials settle, and lock Ⅰ springs open.', true);
       toast('Lock Ⅰ open — dials set');
       say(allLocksOpen(state)
         ? 'Lock Ⅰ springs open. That was the last one — click the door.'
